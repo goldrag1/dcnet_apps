@@ -1,0 +1,7 @@
+DCNET Dashboard
+Barcode Management
+EInvoice
+DCNet Image Management
+DCNET Report
+HTKK
+DCNet Ecommerce

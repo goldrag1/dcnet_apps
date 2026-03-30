@@ -1,0 +1,20 @@
+{
+ "app": "dcnet_apps",
+ "bg_color": "gray",
+ "creation": "2026-03-19 12:58:05.740366",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "Link",
+ "idx": 5,
+ "label": "Stock",
+ "link_to": "Stock",
+ "link_type": "Workspace Sidebar",
+ "modified": "2026-03-19 12:58:05.740366",
+ "modified_by": "Administrator",
+ "name": "Stock",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}

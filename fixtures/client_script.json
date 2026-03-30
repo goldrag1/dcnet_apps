@@ -1,0 +1,57 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 1,
+  "modified": "2026-02-09 15:23:28.328100",
+  "module": null,
+  "name": "Lead-Show field Created On",
+  "script": "frappe.ui.form.on('Lead', {\n    refresh(frm) {\n        if (frm.doc.creation) {\n            const created_on = frappe.datetime.str_to_user(frm.doc.creation);\n            const label = frappe._(\"Created On\");\n            frm.set_intro(`${label}: ${created_on}`);\n        }\n    }\n})",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Batch",
+  "enabled": 1,
+  "modified": "2026-03-12 16:37:28.507755",
+  "module": null,
+  "name": "ExpiredDate",
+  "script": "frappe.ui.form.on('Batch', {\r\n  refresh(frm) {\r\n    const expiry_field = 'expiry_date';\r\n    const posting_field = 'custom_batch_posting_date';\r\n    const html_fieldname = 'custom_buttons';\r\n\r\n    // 1) Luôn hiện expiry_date\r\n    frm.toggle_display(expiry_field, true);\r\n\r\n    // 2) Nếu posting date rỗng -> expiry_date = null\r\n    if (!frm.doc[posting_field] && frm.doc[expiry_field]) {\r\n      frm.set_value(expiry_field, null);\r\n    }\r\n\r\n    // 3) Render buttons\r\n    const html = frm.fields_dict[html_fieldname];\r\n    if (!html || !html.$wrapper) return;\r\n\r\n    html.$wrapper.html(`\r\n      <div class=\"d-flex flex-wrap\" style=\"gap: 8px;\">\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"3\">3 months</button>\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"6\">6 months</button>\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"9\">9 months</button>\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"12\">12 months</button>\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"24\">24 months</button>\r\n      </div>\r\n    `);\r\n\r\n    html.$wrapper\r\n      .off('click.add_months')\r\n      .on('click.add_months', 'button[data-add]', (e) => {\r\n        const months = Number(e.currentTarget.dataset.add);\r\n        const base = frm.doc[posting_field];\r\n\r\n        if (!base) {\r\n          frappe.msgprint('Please set Batch Posting Date first.');\r\n          return;\r\n        }\r\n\r\n        const d = frappe.datetime.str_to_obj(base); // 'YYYY-MM-DD'\r\n        const new_date = frappe.datetime.obj_to_str(\r\n          frappe.datetime.add_months(d, months)\r\n        );\r\n\r\n        frm.set_value(expiry_field, new_date);\r\n      });\r\n  },\r\n\r\n  // Nếu posting date bị xoá -> expiry_date về null ngay\r\n  custom_batch_posting_date(frm) {\r\n    const expiry_field = 'expiry_date';\r\n    const posting_field = 'custom_batch_posting_date';\r\n\r\n    frm.toggle_display(expiry_field, true);\r\n\r\n    if (!frm.doc[posting_field] && frm.doc[expiry_field]) {\r\n      frm.set_value(expiry_field, null);\r\n    }\r\n  }\r\n});",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Purchase Receipt",
+  "enabled": 1,
+  "modified": "2026-03-13 11:36:48.869546",
+  "module": null,
+  "name": "getPostingDateOfPR",
+  "script": "frappe.ui.form.on('Purchase Receipt', {\n  onload(frm) {\n    cache_posting_date_for_batch(frm);\n  },\n  refresh(frm) {\n    cache_posting_date_for_batch(frm);\n  },\n  posting_date(frm) {\n    cache_posting_date_for_batch(frm);\n  }\n});\n\nfunction cache_posting_date_for_batch(frm) {\n  // Lưu vào biến global trong cùng tab để Batch đọc được khi mở \"Create New Batch\"\n  frappe.flags.batch_posting_date = frm.doc.posting_date || null;\n    console.log(frappe.flags.batch_posting_date);\n  // optional: lưu source để debug/truy vết\n  frappe.flags.batch_source_doctype = frm.doc.doctype; // \"Purchase Receipt\"\n  frappe.flags.batch_source_name = frm.doc.name || null;\n}",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Batch",
+  "enabled": 1,
+  "modified": "2026-03-13 11:01:50.017496",
+  "module": null,
+  "name": "getPostingDateForCreateBatch",
+  "script": "frappe.ui.form.on('Batch', {\r\n  refresh(frm) {\r\n    const expiry_field = 'expiry_date';\r\n    const posting_field = 'custom_batch_posting_date';\r\n    const html_fieldname = 'custom_buttons';\r\n\r\n    // 1) Luôn hiện expiry_date\r\n    frm.toggle_display(expiry_field, true);\r\n\r\n    // 2) Nếu posting date rỗng -> expiry_date = null\r\n    if (!frm.doc[posting_field] && frm.doc[expiry_field]) {\r\n      frm.set_value(expiry_field, null);\r\n    }\r\n\r\n    // 3) Render buttons\r\n    const html = frm.fields_dict[html_fieldname];\r\n    if (!html || !html.$wrapper) return;\r\n\r\n    html.$wrapper.html(`\r\n      <div class=\"d-flex flex-wrap\" style=\"gap: 8px;\">\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"3\">+3 months</button>\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"6\">+6 months</button>\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"9\">+9 months</button>\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"12\">+12 months</button>\r\n        <button class=\"btn btn-default btn-sm\" type=\"button\" data-add=\"24\">+24 months</button>\r\n      </div>\r\n    `);\r\n\r\n    html.$wrapper\r\n      .off('click.add_months')\r\n      .on('click.add_months', 'button[data-add]', (e) => {\r\n        const months = Number(e.currentTarget.dataset.add);\r\n        const base = frm.doc[posting_field];\r\n\r\n        if (!base) {\r\n          frappe.msgprint('Please set Batch Posting Date first.');\r\n          return;\r\n        }\r\n\r\n        const d = frappe.datetime.str_to_obj(base); // 'YYYY-MM-DD'\r\n        const new_date = frappe.datetime.obj_to_str(\r\n          frappe.datetime.add_months(d, months)\r\n        );\r\n\r\n        frm.set_value(expiry_field, new_date);\r\n      });\r\n  },\r\n\r\n  custom_batch_posting_date(frm) {\r\n    const expiry_field = 'expiry_date';\r\n    const posting_field = 'custom_batch_posting_date';\r\n\r\n    frm.toggle_display(expiry_field, true);\r\n\r\n    if (!frm.doc[posting_field] && frm.doc[expiry_field]) {\r\n      frm.set_value(expiry_field, null);\r\n    }\r\n  }\r\n});",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Batch",
+  "enabled": 1,
+  "modified": "2026-03-13 11:40:42.375853",
+  "module": null,
+  "name": "batch_client",
+  "script": "frappe.ui.form.on('Batch', {\n  onload(frm) {\n    if (!frm.is_new()) return;\n\n    const target_field = 'custom_batch_posting_date';\n    const v = frappe.flags.batch_posting_date;\n\n    if (!frm.doc[target_field] && v) {\n      frm.set_value(target_field, v);\n    }\n  }\n});",
+  "view": "Form"
+ }
+]

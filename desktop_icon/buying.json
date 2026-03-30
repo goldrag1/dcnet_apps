@@ -1,0 +1,20 @@
+{
+ "app": "dcnet_apps",
+ "bg_color": "gray",
+ "creation": "2026-03-19 12:58:05.739099",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "Link",
+ "idx": 4,
+ "label": "Buying",
+ "link_to": "Buying",
+ "link_type": "Workspace Sidebar",
+ "modified": "2026-03-19 12:58:05.739099",
+ "modified_by": "Administrator",
+ "name": "Buying",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}
